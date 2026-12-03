@@ -4,6 +4,7 @@
 <h1>清理预览</h1>
 <p>以下为<strong>已过保留期({{ retention }} 天,早于 {{ cutoff }})的非当前版正文</strong>,
 共 {{ items|length }} 版,合计 {{ total }} B。执行时只会删除清单里仍符合条件的版本;
+每版回收前会先留存 <strong>SHA-256 摘要 + 版号</strong>(对象整体移除后仍可核对);
 某对象的历史正文全部清空后,其删除标记才会被回收。</p>
 
 {% if items %}
@@ -12,8 +13,13 @@
   <label class="ver"><input type="checkbox" name="version_ids" value="{{ v.id }}" checked> {{ v.object_name }} v{{ v.version_num }} ({{ v.created_at }}, {{ v.size }} B)</label>
   {% endfor %}
   <p>
-    模拟删除失败的版本 ID(可选):
+    模拟正文删除失败的版本 ID(可选):
     <input type="number" name="fail_version_id" min="1" style="width:8rem">
+  </p>
+  <p>
+    模拟<strong>摘要留存失败</strong>的版本 ID(可选):
+    <input type="number" name="digest_fail_version_id" min="1" style="width:8rem">
+    <span style="color:#666;font-size:.85rem">填写后该版摘要留存按失败处理:正文保留、不列入删除、不计入回收统计。</span>
   </p>
   <button type="submit">执行清理</button>
 </form>

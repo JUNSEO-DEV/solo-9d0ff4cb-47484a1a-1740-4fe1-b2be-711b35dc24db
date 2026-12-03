@@ -1,0 +1,26 @@
+{# 版本核对表单:桶首页(index)与 /verify 页共用。
+   上下文可选:object_key(回填)、errors(校验错误列表)。 #}
+<form method="post" action="{{ url_for('verify') }}" enctype="multipart/form-data" class="verify-form">
+  <div class="verify-row">
+    <label class="verify-field">对象键
+      <input type="text" name="object_key" required size="42"
+             placeholder="例如 reports/q1.txt"
+             value="{{ object_key or '' }}">
+    </label>
+    <label class="verify-field">本地转发文件
+      <input type="file" name="file" required>
+    </label>
+    <button type="submit">核对匹配版本</button>
+  </div>
+  {% if errors %}
+  <ul class="verify-errors">
+    {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p class="verify-hint">
+    以上传文件字节的 <strong>SHA-256</strong> 为准,与对象每个版本
+    <strong>按版下载所得字节</strong>的 SHA-256 逐一比对,列出全部匹配版号并标明正文能否下载。
+    清理时已留存摘要的回收版(含对象整体移除后)仍可匹配;
+    沿用旧数据卷时,只剩版号、没有摘要的空壳单列为"无法核对"。
+  </p>
+</form>

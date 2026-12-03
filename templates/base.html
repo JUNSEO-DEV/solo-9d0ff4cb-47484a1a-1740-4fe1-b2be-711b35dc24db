@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>{% block title %}归档桶清理{% endblock %}</title>
 <style>
-body{font-family:system-ui,-apple-system,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;color:#222}
+body{font-family:system-ui,-apple-system,sans-serif;max-width:1040px;margin:2rem auto;padding:0 1rem;color:#222}
 table{border-collapse:collapse;width:100%;margin:1rem 0}
-th,td{border:1px solid #ccc;padding:.35rem .6rem;text-align:left;font-size:.9rem}
+th,td{border:1px solid #ccc;padding:.35rem .6rem;text-align:left;font-size:.9rem;vertical-align:top}
 th{background:#f0f0f0}
 .tag{padding:.1rem .45rem;border-radius:.3rem;font-size:.8rem;white-space:nowrap}
 .tag-del{background:#fde2e2}.tag-marker{background:#fff3cd}.tag-ok{background:#e2f5e2}.tag-rec{background:#e8e8e8}
@@ -16,11 +16,28 @@ button{padding:.3rem .8rem;cursor:pointer}
 .banner{padding:.6rem 1rem;border-radius:.4rem;margin:1rem 0}
 .banner-del{background:#fde2e2}
 label.ver{display:block;padding:.2rem 0}
+.verify-box{background:#f7f9fc;border:1px solid #d6deea;border-radius:.5rem;padding:.9rem 1.1rem;margin:1.2rem 0}
+.verify-form .verify-row{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end}
+.verify-field{display:flex;flex-direction:column;gap:.25rem;font-size:.9rem;font-weight:600}
+.verify-field input[type=text]{padding:.35rem .5rem;min-width:16rem;font-size:.95rem}
+.verify-field input[type=file]{font-size:.9rem;max-width:26rem}
+.verify-form button{padding:.45rem 1.1rem;font-size:.95rem}
+.verify-hint{color:#555;font-size:.85rem;margin:.7rem 0 0;line-height:1.5}
+.verify-errors{color:#b00020;background:#fde2e2;border-radius:.3rem;padding:.4rem 1.2rem;margin:.7rem 0 0}
+.match{padding:.45rem .2rem;border-bottom:1px dashed #ddd;list-style:none}
+#match-list{padding-left:0}
+#unverifiable-list li{padding:.35rem .2rem}
+.dl-status{margin:0 .3rem}
+.dl-reason{color:#666;font-size:.85rem;margin-left:.3rem}
+code.sha,td code{font-size:.82rem;word-break:break-all}
+.upload-info td:first-child{width:8rem;background:#fafafa;font-weight:600}
+.audit-row[data-state=shell_no_digest] td{background:#fff7f7}
 </style>
 </head>
 <body>
 <nav>
   <a href="{{ url_for('index') }}">对象列表</a>
+  <a href="{{ url_for('verify') }}">版本核对</a>
   <a href="{{ url_for('cleanup_preview') }}">清理预览</a>
   <form method="post" action="{{ url_for('admin_reset') }}" style="display:inline">
     <button type="submit">重置演示数据</button>

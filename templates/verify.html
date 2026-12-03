@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}版本核对 - 归档桶清理{% endblock %}
+{% block content %}
+<h1>转发文件版本核对</h1>
+<p>
+  归档员收到转发文件后,在此填写它对应的<strong>对象键</strong>(与桶内对象名一致,
+  如 <code>reports/q1.txt</code>)并选择本地文件。系统以各版本
+  <strong>按版下载所得字节的 SHA-256</strong> 为基准列出所有匹配版号,
+  并标明每个匹配版的正文当前是否还能下载。
+</p>
+{% include "_verify_form.html" %}
+<p><a href="{{ url_for('index') }}">返回桶首页(首页也有核对入口)</a></p>
+{% endblock %}

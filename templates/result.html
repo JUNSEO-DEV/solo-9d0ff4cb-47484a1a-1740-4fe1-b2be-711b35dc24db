@@ -3,13 +3,16 @@
 {% block content %}
 <h1>清理结果</h1>
 <p>回收正文总大小:<strong><span id="reclaimed-bytes">{{ reclaimed }}</span> B</strong>;
+摘要留存成功 <strong><span id="digests-retained">{{ digests_retained }}</span></strong> 版;
+摘要留存失败 <strong><span id="digest-failed-count">{{ digest_failed|length }}</span></strong> 版
+(正文保留,不计入回收统计);
 回收删除标记:<span id="markers">{{ markers|join(", ") if markers else "无" }}</span>;
 整体移除空对象:<span id="removed-objects">{{ removed_objects|join(", ") if removed_objects else "无" }}</span></p>
 
 <h2>实际删除的版本({{ deleted|length }})</h2>
 <ul>
 {% for d in deleted %}
-  <li class="deleted" data-vid="{{ d.id }}">{{ d.object_name }} v{{ d.version_num }} ({{ d.size }} B)</li>
+  <li class="deleted" data-vid="{{ d.id }}">{{ d.object_name }} v{{ d.version_num }} ({{ d.size }} B) — 摘要已留存</li>
 {% else %}
   <li>无</li>
 {% endfor %}
@@ -24,6 +27,15 @@
 {% endfor %}
 </ul>
 
+<h2>摘要留存失败({{ digest_failed|length }},正文保留)</h2>
+<ul>
+{% for d in digest_failed %}
+  <li class="digest-failed" data-vid="{{ d.id }}">{{ d.object_name }} v{{ d.version_num }} ({{ d.size }} B)— {{ d.reason }}</li>
+{% else %}
+  <li>无</li>
+{% endfor %}
+</ul>
+
 <h2>跳过(执行时已不符合条件,{{ skipped|length }})</h2>
 <ul>
 {% for s in skipped %}
@@ -33,5 +45,5 @@
 {% endfor %}
 </ul>
 
-<p><a href="{{ url_for('index') }}">返回对象列表</a> | <a href="{{ url_for('cleanup_preview') }}">再次预览</a></p>
+<p><a href="{{ url_for('index') }}">返回对象列表(可在首页核对同一文件)</a> | <a href="{{ url_for('cleanup_preview') }}">再次预览</a></p>
 {% endblock %}

@@ -3,6 +3,16 @@
 {% block content %}
 <h1>归档桶对象</h1>
 <p>保留期 {{ retention }} 天(截止 {{ cutoff }} 之前的版本为过期版本)。</p>
+
+<section class="verify-box" aria-label="转发文件版本核对">
+  <h2 style="margin-top:0">转发文件核对入口</h2>
+  <p style="margin:.2rem 0 .7rem;color:#444;font-size:.92rem">
+    收到归档转发的文件?填写它对应的<strong>对象键</strong>、选择本地文件,
+    即可查出它对应桶里的哪些版本。
+  </p>
+  {% include "_verify_form.html" %}
+</section>
+
 {% for obj, versions in rows %}
   {% set current = versions[-1] if versions else None %}
   <h2>
@@ -14,7 +24,7 @@
     {% endif %}
   </h2>
   <table>
-    <tr><th>版本</th><th>类型</th><th>大小</th><th>创建日期</th><th>当前版</th><th>下载</th></tr>
+    <tr><th>版本</th><th>类型</th><th>大小</th><th>SHA-256 摘要</th><th>创建日期</th><th>当前版</th><th>下载</th></tr>
     {% for v in versions %}
     <tr>
       <td>v{{ v.version_num }}</td>
@@ -24,6 +34,7 @@
         {% else %}正文{% endif %}
       </td>
       <td>{% if v.content is not none %}{{ size(v.content) }} B{% else %}-{% endif %}</td>
+      <td>{% if v.content_sha256 %}<code title="{{ v.content_sha256 }}">{{ v.content_sha256[:12] }}…</code>{% else %}-{% endif %}</td>
       <td>{{ v.created_at }}</td>
       <td>{{ "✔" if loop.last else "" }}</td>
       <td><a href="{{ url_for('download', vid=v.id) }}">下载 v{{ v.version_num }}</a></td>

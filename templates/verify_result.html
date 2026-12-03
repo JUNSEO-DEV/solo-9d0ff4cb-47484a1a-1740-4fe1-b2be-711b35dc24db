@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}核对结果 - {{ object_key }}{% endblock %}
+{% block content %}
+<h1>版本核对结果</h1>
+<div id="verify-result" data-object-key="{{ object_key }}">
+  <p>
+    对象键:<strong id="verify-object-key">{{ object_key }}</strong>
+    {% if obj %}
+      <span class="tag tag-ok">桶内对象存在(objects.id={{ obj.id }})</span>
+    {% else %}
+      <span class="tag tag-rec">objects 表无此对象(可能已随清理整体移除,改查摘要登记)</span>
+    {% endif %}
+  </p>
+
+  <table class="upload-info">
+    <tr><th>上传文件</th><td id="upload-name">{{ upload_name }}</td></tr>
+    <tr><th>文件大小</th><td><span id="uploaded-size">{{ upload_size }}</span> 字节</td></tr>
+    <tr><th>文件 SHA-256</th><td><code id="uploaded-sha256">{{ uploaded_sha }}</code></td></tr>
+  </table>
+
+  <h2>匹配版本({{ matches|length }})</h2>
+  <ul id="match-list">
+    {% for r in matches %}
+    <li class="match"
+        data-version-num="{{ r.version_num }}"
+        data-vid="{{ r.vid if r.vid is not none else '' }}"
+        data-state="{{ r.state }}"
+        data-downloadable="{{ 'yes' if r.downloadable else 'no' }}"
+        data-sha256="{{ r.sha }}">
+      {{ object_key }} <strong>v{{ r.version_num }}</strong>
+      {% if r.downloadable %}
+        <span class="tag tag-ok dl-status">正文可下载</span>
+        <a class="download-link" href="{{ url_for('download', vid=r.vid) }}">按版下载 v{{ r.version_num }}</a>
+      {% else %}
+        <span class="tag tag-rec dl-status">正文已回收 · 不可下载</span>
+        <span class="dl-reason">
+          摘要一致({{ '对象已整体移除,摘要登记在案' if r.state == 'archive'
+                     else ('版本留存摘要' if r.state == 'digest' else r.state) }})
+        </span>
+      {% endif %}
+      <br><code class="sha">SHA-256 {{ r.sha }}</code>
+    </li>
+    {% else %}
+    <li class="match-none">没有任何版本的按版下载字节摘要与该文件一致。</li>
+    {% endfor %}
+  </ul>
+
+  <h2>无法核对({{ unverifiable|length }})</h2>
+  <ul id="unverifiable-list">
+    {% for r in unverifiable %}
+    <li class="unverifiable"
+        data-version-num="{{ r.version_num }}"
+        data-vid="{{ r.vid if r.vid is not none else '' }}"
+        data-reason="旧数据卷回收空壳,未留存摘要">
+      {{ object_key }} v{{ r.version_num }} —— 只剩版号与正文回收空壳,
+      没有留存 SHA-256 摘要,无法与上传文件比对
+      {% if r.vid is not none %}<span class="tag tag-rec">按版下载将返回 410</span>{% endif %}
+    </li>
+    {% else %}
+    <li>无</li>
+    {% endfor %}
+  </ul>
+
+  {% if markers %}
+  <h2>删除标记版本({{ markers|length }},本无正文,不参与字节比对)</h2>
+  <ul id="marker-list">
+    {% for r in markers %}
+    <li class="marker" data-version-num="{{ r.version_num }}">
+      {{ object_key }} v{{ r.version_num }} —— 删除标记(按版下载返回 409)
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <h2>该对象键全部版本审计({{ records|length }})</h2>
+  <table id="verify-audit">
+    <tr><th>版号</th><th>数据状态</th><th>SHA-256</th><th>正文下载状态</th></tr>
+    {% for r in records %}
+    <tr class="audit-row"
+        data-version-num="{{ r.version_num }}"
+        data-state="{{ r.state }}"
+        data-downloadable="{{ 'yes' if r.downloadable else 'no' }}">
+      <td>v{{ r.version_num }}</td>
+      <td>
+        {% if r.state == 'body' %}<span class="tag tag-ok">有正文(按字节现算)</span>
+        {% elif r.state == 'digest' %}<span class="tag tag-rec">正文已回收 · 有留存摘要</span>
+        {% elif r.state == 'archive' %}<span class="tag tag-rec">对象已移除 · 摘要登记在案</span>
+        {% elif r.state == 'shell_no_digest' %}<span class="tag tag-del">空壳 · 无摘要(无法核对)</span>
+        {% elif r.state == 'marker' %}<span class="tag tag-marker">删除标记</span>
+        {% endif %}
+      </td>
+      <td><code>{% if r.sha %}{{ r.sha }}{% else %}—{% endif %}</code></td>
+      <td>
+        {% if r.downloadable and r.vid is not none %}
+          <a href="{{ url_for('download', vid=r.vid) }}">可下载(HTTP 200)</a>
+        {% elif r.state == 'digest' %}不可下载(HTTP 410)
+        {% elif r.state == 'archive' %}无版本记录(对象已整体移除)
+        {% elif r.state == 'shell_no_digest' %}不可下载(HTTP 410)
+        {% elif r.state == 'marker' %}删除标记(HTTP 409)
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <p>
+    <a href="{{ url_for('verify') }}">再核对一个文件</a>
+    | <a href="{{ url_for('index') }}">返回桶首页</a>
+    | <a href="{{ url_for('cleanup_preview') }}">清理预览</a>
+  </p>
+</div>
+{% endblock %}

@@ -16,15 +16,17 @@
     <pre>{{ current.content }}</pre>
     <p><a href="{{ url_for('download', vid=current.id) }}">下载当前版</a></p>
   {% else %}
-    <p>当前版正文已被回收。</p>
+    <p>当前版正文已被回收。{% if current.content_sha256 %}其摘要仍留存:<code>{{ current.content_sha256 }}</code>{% endif %}</p>
   {% endif %}
 {% else %}
   <p>该对象没有任何版本。</p>
 {% endif %}
 
+<p><a href="{{ url_for('verify') }}?key={{ obj.name|urlencode }}">用转发文件核对本对象的所有版本 →</a></p>
+
 <h2>全部版本</h2>
 <table>
-  <tr><th>版本</th><th>类型</th><th>大小</th><th>创建日期</th><th>下载</th></tr>
+  <tr><th>版本</th><th>类型</th><th>大小</th><th>SHA-256 摘要</th><th>创建日期</th><th>下载</th></tr>
   {% for v in versions %}
   <tr>
     <td>v{{ v.version_num }}</td>
@@ -34,6 +36,7 @@
       {% else %}正文{% endif %}
     </td>
     <td>{% if v.content is not none %}{{ size(v.content) }} B{% else %}-{% endif %}</td>
+    <td>{% if v.content_sha256 %}<code title="{{ v.content_sha256 }}">{{ v.content_sha256[:12] }}…</code>{% else %}-{% endif %}</td>
     <td>{{ v.created_at }}</td>
     <td><a href="{{ url_for('download', vid=v.id) }}">下载 v{{ v.version_num }}</a></td>
   </tr>
