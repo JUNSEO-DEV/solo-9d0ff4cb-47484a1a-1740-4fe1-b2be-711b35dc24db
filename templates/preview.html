@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}清理预览 - 归档桶清理{% endblock %}
+{% block content %}
+<h1>清理预览</h1>
+<p>以下为<strong>已过保留期({{ retention }} 天,早于 {{ cutoff }})的非当前版正文</strong>,
+共 {{ items|length }} 版,合计 {{ total }} B。执行时只会删除清单里仍符合条件的版本;
+某对象的历史正文全部清空后,其删除标记才会被回收。</p>
+
+{% if items %}
+<form method="post" action="{{ url_for('cleanup_execute') }}">
+  {% for v in items %}
+  <label class="ver"><input type="checkbox" name="version_ids" value="{{ v.id }}" checked> {{ v.object_name }} v{{ v.version_num }} ({{ v.created_at }}, {{ v.size }} B)</label>
+  {% endfor %}
+  <p>
+    模拟删除失败的版本 ID(可选):
+    <input type="number" name="fail_version_id" min="1" style="width:8rem">
+  </p>
+  <button type="submit">执行清理</button>
+</form>
+{% else %}
+<p>没有符合条件的过期版本。</p>
+{% endif %}
+{% endblock %}

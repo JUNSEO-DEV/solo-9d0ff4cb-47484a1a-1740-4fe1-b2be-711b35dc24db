@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}对象列表 - 归档桶清理{% endblock %}
+{% block content %}
+<h1>归档桶对象</h1>
+<p>保留期 {{ retention }} 天(截止 {{ cutoff }} 之前的版本为过期版本)。</p>
+{% for obj, versions in rows %}
+  {% set current = versions[-1] if versions else None %}
+  <h2>
+    <a href="{{ url_for('object_page', oid=obj.id) }}">{{ obj.name }}</a>
+    {% if current and current.is_delete_marker %}
+      <span class="tag tag-del">已删除(删除标记 v{{ current.version_num }})</span>
+    {% elif current %}
+      <span class="tag tag-ok">当前版 v{{ current.version_num }}</span>
+    {% endif %}
+  </h2>
+  <table>
+    <tr><th>版本</th><th>类型</th><th>大小</th><th>创建日期</th><th>当前版</th><th>下载</th></tr>
+    {% for v in versions %}
+    <tr>
+      <td>v{{ v.version_num }}</td>
+      <td>
+        {% if v.is_delete_marker %}<span class="tag tag-marker">删除标记</span>
+        {% elif v.content is none %}<span class="tag tag-rec">正文已回收</span>
+        {% else %}正文{% endif %}
+      </td>
+      <td>{% if v.content is not none %}{{ size(v.content) }} B{% else %}-{% endif %}</td>
+      <td>{{ v.created_at }}</td>
+      <td>{{ "✔" if loop.last else "" }}</td>
+      <td><a href="{{ url_for('download', vid=v.id) }}">下载 v{{ v.version_num }}</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+{% else %}
+<p>桶内暂无对象。</p>
+{% endfor %}
+{% endblock %}

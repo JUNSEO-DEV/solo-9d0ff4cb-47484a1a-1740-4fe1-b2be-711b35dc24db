@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      RETENTION_DAYS: "30"   # 保留期(天),早于此期限的非当前版正文可被清理
+    volumes:
+      - archive-data:/app/data   # SQLite 数据持久化
+
+volumes:
+  archive-data:

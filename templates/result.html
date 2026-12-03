@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}清理结果 - 归档桶清理{% endblock %}
+{% block content %}
+<h1>清理结果</h1>
+<p>回收正文总大小:<strong><span id="reclaimed-bytes">{{ reclaimed }}</span> B</strong>;
+回收删除标记:<span id="markers">{{ markers|join(", ") if markers else "无" }}</span>;
+整体移除空对象:<span id="removed-objects">{{ removed_objects|join(", ") if removed_objects else "无" }}</span></p>
+
+<h2>实际删除的版本({{ deleted|length }})</h2>
+<ul>
+{% for d in deleted %}
+  <li class="deleted" data-vid="{{ d.id }}">{{ d.object_name }} v{{ d.version_num }} ({{ d.size }} B)</li>
+{% else %}
+  <li>无</li>
+{% endfor %}
+</ul>
+
+<h2>删除失败({{ failed|length }})</h2>
+<ul>
+{% for f in failed %}
+  <li class="failed" data-vid="{{ f.id }}">{{ f.object_name }} v{{ f.version_num }} ({{ f.size }} B)— {{ f.reason }}</li>
+{% else %}
+  <li>无</li>
+{% endfor %}
+</ul>
+
+<h2>跳过(执行时已不符合条件,{{ skipped|length }})</h2>
+<ul>
+{% for s in skipped %}
+  <li class="skipped" data-vid="{{ s.id }}">{{ s.object_name }} v{{ s.version_num }} — {{ s.reason }}</li>
+{% else %}
+  <li>无</li>
+{% endfor %}
+</ul>
+
+<p><a href="{{ url_for('index') }}">返回对象列表</a> | <a href="{{ url_for('cleanup_preview') }}">再次预览</a></p>
+{% endblock %}

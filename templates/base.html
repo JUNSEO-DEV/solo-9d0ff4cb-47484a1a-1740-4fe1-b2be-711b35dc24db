@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}归档桶清理{% endblock %}</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;color:#222}
+table{border-collapse:collapse;width:100%;margin:1rem 0}
+th,td{border:1px solid #ccc;padding:.35rem .6rem;text-align:left;font-size:.9rem}
+th{background:#f0f0f0}
+.tag{padding:.1rem .45rem;border-radius:.3rem;font-size:.8rem;white-space:nowrap}
+.tag-del{background:#fde2e2}.tag-marker{background:#fff3cd}.tag-ok{background:#e2f5e2}.tag-rec{background:#e8e8e8}
+pre{background:#f6f6f6;padding:1rem;overflow:auto;border:1px solid #ddd}
+nav a{margin-right:1rem}
+button{padding:.3rem .8rem;cursor:pointer}
+.banner{padding:.6rem 1rem;border-radius:.4rem;margin:1rem 0}
+.banner-del{background:#fde2e2}
+label.ver{display:block;padding:.2rem 0}
+</style>
+</head>
+<body>
+<nav>
+  <a href="{{ url_for('index') }}">对象列表</a>
+  <a href="{{ url_for('cleanup_preview') }}">清理预览</a>
+  <form method="post" action="{{ url_for('admin_reset') }}" style="display:inline">
+    <button type="submit">重置演示数据</button>
+  </form>
+</nav>
+<hr>
+{% block content %}{% endblock %}
+</body>
+</html>
